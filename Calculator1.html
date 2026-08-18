@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/ADMIN/Downloads/Calculator%20Task%20Alpha.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-bg-1: #0f2422;
+    --page-bg-2: #16302c;
+    --case: #2b2723;
+    --case-edge: #3c342a;
+    --screen-bg-1: #cddba9;
+    --screen-bg-2: #b6c691;
+    --screen-text: #24331b;
+    --screen-text-dim: #4c5a3d;
+    --key-ivory: #efe9da;
+    --key-ivory-edge: #cabe9f;
+    --key-rust: #a5482a;
+    --key-rust-edge: #7c3419;
+    --key-sage: #7d8f6b;
+    --key-sage-edge: #57644a;
+    --text-on-dark: #efe9da;
+    --brand-gold: #c9a35c;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{ height: 100%; }
+
+  body{
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    font-family: 'Space Grotesk', sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,0.035), transparent 40%),
+      radial-gradient(circle at 80% 85%, rgba(255,255,255,0.03), transparent 45%),
+      linear-gradient(160deg, var(--page-bg-1), var(--page-bg-2));
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 6px);
+    pointer-events: none;
+  }
+
+  .calculator{
+    position: relative;
+    width: 340px;
+    max-width: 100%;
+    background: linear-gradient(160deg, var(--case), #241f1b);
+    border-radius: 22px;
+    padding: 22px 20px 24px;
+    box-shadow:
+      0 2px 0 var(--case-edge) inset,
+      0 30px 60px -20px rgba(0,0,0,0.7),
+      0 8px 20px rgba(0,0,0,0.5);
+    border: 1px solid #1c1815;
+  }
+
+  .top-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 14px;
+  }
+
+  .brand{
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--brand-gold);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .brand span{
+    color: var(--text-on-dark);
+    opacity: 0.55;
+    font-weight: 500;
+  }
+
+  .vents{ display: flex; gap: 4px; }
+
+  .vents i{
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #55493a;
+    display: block;
+  }
+
+  .screen{
+    position: relative;
+    background: linear-gradient(170deg, var(--screen-bg-1), var(--screen-bg-2));
+    border-radius: 10px;
+    padding: 18px 16px 14px;
+    box-shadow:
+      inset 0 2px 6px rgba(0,0,0,0.35),
+      inset 0 -1px 0 rgba(255,255,255,0.25);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .screen::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.05) 0px,
+      rgba(0,0,0,0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .expression{
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--screen-text-dim);
+    min-height: 22px;
+    text-align: right;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .expression::-webkit-scrollbar{ display: none; }
+
+  .result{
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 52px;
+    line-height: 1.1;
+    color: var(--screen-text);
+    text-align: right;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.25);
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .result::-webkit-scrollbar{ display: none; }
+
+  .keys{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button{
+    appearance: none;
+    border: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--case);
+    height: 58px;
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--key-ivory);
+    box-shadow:
+      0 3px 0 var(--key-ivory-edge),
+      0 6px 10px rgba(0,0,0,0.35);
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:active{
+    transform: translateY(3px);
+    box-shadow:
+      0 0 0 var(--key-ivory-edge),
+      0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  button.op{
+    background: var(--key-rust);
+    color: var(--text-on-dark);
+    box-shadow:
+      0 3px 0 var(--key-rust-edge),
+      0 6px 10px rgba(0,0,0,0.35);
+  }
+  button.op:active{
+    box-shadow:
+      0 0 0 var(--key-rust-edge),
+      0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  button.fn{
+    background: var(--key-sage);
+    color: var(--text-on-dark);
+    font-size: 16px;
+    box-shadow:
+      0 3px 0 var(--key-sage-edge),
+      0 6px 10px rgba(0,0,0,0.35);
+  }
+  button.fn:active{
+    box-shadow:
+      0 0 0 var(--key-sage-edge),
+      0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  button.zero{ grid-column: span 2; }
+
+  button.equals{
+    background: var(--brand-gold);
+    color: #2b2410;
+    box-shadow:
+      0 3px 0 #93763c,
+      0 6px 10px rgba(0,0,0,0.35);
+  }
+  button.equals:active{
+    box-shadow:
+      0 0 0 #93763c,
+      0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  button:focus-visible{
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    button{ transition: none; }
+  }
+
+  @media (max-width: 380px){
+    .result{ font-size: 42px; }
+    button{ height: 52px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="calculator">
+  <div class="top-row">
+    <div class="brand">‑ <span>Arithmetic Calculator</span></div>
+    <div class="vents"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="screen">
+    <div class="expression" id="expression">&nbsp;</div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="fn" id="ac">AC</button>
+    <button class="fn" id="back">⌫</button>
+    <button class="fn" id="percent">%</button>
+    <button class="op" data-op="/">÷</button>
+
+    <button data-num="7">7</button>
+    <button data-num="8">8</button>
+    <button data-num="9">9</button>
+    <button class="op" data-op="*">×</button>
+
+    <button data-num="4">4</button>
+    <button data-num="5">5</button>
+    <button data-num="6">6</button>
+    <button class="op" data-op="-">−</button>
+
+    <button data-num="1">1</button>
+    <button data-num="2">2</button>
+    <button data-num="3">3</button>
+    <button class="op" data-op="+">+</button>
+
+    <button class="zero" data-num="0">0</button>
+    <button data-num=".">.</button>
+    <button class="equals" id="equals">=</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const expressionEl = document.getElementById('expression');
+  const resultEl = document.getElementById('result');
+
+  let current = '0';
+  let previous = null;
+  let operator = null;
+  let waitingForNext = false;
+  let justEvaluated = false;
+
+  const opSymbols = { '+':'+', '-':'−', '*':'×', '/':'÷' };
+
+  function formatNumber(numStr){
+    if (numStr === 'Error') return numStr;
+    const num = parseFloat(numStr);
+    if (!isFinite(num)) return 'Error';
+    let str = num.toString();
+    if (str.length > 12) {
+      str = parseFloat(num.toPrecision(10)).toString();
+    }
+    return str;
+  }
+
+  function updateScreen(){
+    resultEl.textContent = current;
+    if (operator && previous !== null){
+      expressionEl.textContent = `${formatNumber(previous)} ${opSymbols[operator]}`;
+    } else {
+      expressionEl.textContent = '\u00A0';
+    }
+  }
+
+  function inputDigit(d){
+    if (justEvaluated){
+      current = '0';
+      previous = null;
+      operator = null;
+      justEvaluated = false;
+    }
+    if (waitingForNext){
+      current = d === '.' ? '0.' : d;
+      waitingForNext = false;
+    } else {
+      if (d === '.'){
+        if (!current.includes('.')) current += '.';
+      } else {
+        current = (current === '0') ? d : current + d;
+      }
+    }
+    updateScreen();
+  }
+
+  function chooseOperator(op){
+    if (justEvaluated){
+      justEvaluated = false;
+    }
+    if (operator && !waitingForNext){
+      compute();
+    }
+    previous = current;
+    operator = op;
+    waitingForNext = true;
+    updateScreen();
+  }
+
+  function compute(){
+    if (operator === null || previous === null) return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let res;
+    switch(operator){
+      case '+': res = a + b; break;
+      case '-': res = a - b; break;
+      case '*': res = a * b; break;
+      case '/': res = b === 0 ? NaN : a / b; break;
+      default: return;
+    }
+    current = isNaN(res) ? 'Error' : formatNumber(res.toString());
+    previous = null;
+    operator = null;
+    waitingForNext = false;
+  }
+
+  function handleEquals(){
+    if (operator === null){ return; }
+    compute();
+    justEvaluated = true;
+    updateScreen();
+  }
+
+  function allClear(){
+    current = '0';
+    previous = null;
+    operator = null;
+    waitingForNext = false;
+    justEvaluated = false;
+    updateScreen();
+  }
+
+  function backspace(){
+    if (justEvaluated) { allClear(); return; }
+    if (waitingForNext) return;
+    if (current.length <= 1 || (current.length === 2 && current.startsWith('-'))){
+      current = '0';
+    } else {
+      current = current.slice(0, -1);
+    }
+    updateScreen();
+  }
+
+  function percent(){
+    if (current === 'Error') return;
+    current = formatNumber((parseFloat(current) / 100).toString());
+    updateScreen();
+  }
+
+  document.querySelectorAll('[data-num]').forEach(btn=>{
+    btn.addEventListener('click', ()=> inputDigit(btn.dataset.num));
+  });
+
+  document.querySelectorAll('[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=> chooseOperator(btn.dataset.op));
+  });
+
+  document.getElementById('equals').addEventListener('click', handleEquals);
+  document.getElementById('ac').addEventListener('click', allClear);
+  document.getElementById('back').addEventListener('click', backspace);
+  document.getElementById('percent').addEventListener('click', percent);
+
+  window.addEventListener('keydown', (e)=>{
+    if (e.key >= '0' && e.key <= '9') inputDigit(e.key);
+    else if (e.key === '.') inputDigit('.');
+    else if (['+','-','*','/'].includes(e.key)) chooseOperator(e.key);
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); handleEquals(); }
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') allClear();
+    else if (e.key === '%') percent();
+  });
+
+  updateScreen();
+})();
+</script>
+
+
+
+</body></html>
